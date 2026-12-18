@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rise Again Clock · Singlish · 再起时钟 · Jam Bangkit Semula · 再起の時計</title>
+<meta name="description" content="A 60-day comeback clock for anyone who failed probation or lost a job, in English, Singlish, Chinese, Malay and Japanese. One step, one reframe and one small win each day, plus an hourly rise reminder.">
+<style>
+:root{
+  --ink:#2e2a26; --muted:#7d746b; --paper:#f8f3ec; --card:#fffdf9;
+  --gold:#b8893f; --line:#eadfd1; --rise:#b35d38; --rise-dark:#94492a; --soft:#f6ebe2; --dawn:#f3d9b8;
+  --serif:Georgia,"Times New Roman",serif; --sans:Arial,sans-serif;
+}
+html:lang(zh-Hans){--serif:Georgia,"Noto Serif SC","Songti SC","SimSun",serif;--sans:Arial,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+html:lang(ja){--serif:Georgia,"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:Arial,"Hiragino Sans","Yu Gothic","Meiryo","Noto Sans JP",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#fbefe2 0,var(--paper) 340px);color:var(--ink);font-family:var(--serif);min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 50px}
+.langs{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+.langs button{padding:7px 10px;min-height:40px;font:600 11.5px var(--sans);letter-spacing:.2px}
+.langs button[aria-pressed="true"]{background:var(--rise);border-color:var(--rise);color:#fff}
+.langs button.sg{display:inline-flex;align-items:center;gap:4px;padding-left:7px}
+.lah{width:22px;height:17px;flex:none;transform-origin:30% 90%;transition:transform .25s ease}
+.lah .b{fill:var(--rise)} .lah .t{fill:#fff;font:800 8.5px Arial,sans-serif}
+@media(max-width:420px){.langs{gap:4px}.langs button{padding:6px 8px;font-size:11px}}
+.langs button.sg:hover .lah{transform:rotate(-10deg) scale(1.08)}
+.langs button.sg[aria-pressed="true"] .lah .b{fill:#fff}
+.langs button.sg[aria-pressed="true"] .lah .t{fill:var(--rise)}
+header{text-align:center;padding:18px 8px 10px}
+.kicker{font:600 11px/1.4 var(--sans);letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(29px,6vw,42px);font-weight:normal;letter-spacing:.4px;margin:12px 0 7px}
+.tagline{font:14px var(--sans);color:var(--muted);letter-spacing:.3px}
+.clock{font:300 clamp(30px,7vw,44px)/1.1 Arial,sans-serif;letter-spacing:2px;margin:22px 0 5px;font-variant-numeric:tabular-nums}
+.date{font:12px var(--sans);color:var(--muted);letter-spacing:1.4px;text-transform:uppercase}
+
+.hour{margin:22px auto 4px;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;text-align:center;box-shadow:0 8px 24px rgba(90,60,30,.05)}
+.hour-label{font:600 11px var(--sans);letter-spacing:2px;text-transform:uppercase;color:var(--rise)}
+.hour-text{font-size:clamp(17px,3.4vw,20px);line-height:1.6;margin-top:6px}
+
+.ringbox{display:flex;justify-content:center;margin:26px 0 6px}
+.ring{position:relative;width:min(300px,78vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:var(--line);stroke-width:10}
+.ring .prog{fill:none;stroke:var(--rise);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ring .dot{fill:var(--gold)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18%}
+.ring-label{font:600 11px var(--sans);letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.ring-day{font-size:clamp(46px,12vw,64px);line-height:1;margin:6px 0 2px}
+.ring-of{font:13px var(--sans);color:var(--muted)}
+.ring-left{font:600 13px/1.4 var(--sans);color:var(--rise);margin-top:10px}
+.setup{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0 4px;font:13px var(--sans);color:var(--muted)}
+.setup input{font:16px Arial,sans-serif;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.progress{text-align:center;font:600 13px var(--sans);color:var(--rise);margin-top:6px}
+.linkrow{display:flex;justify-content:center;margin:8px 0 0}
+.linkmsg{font:12px/1.5 var(--sans);color:var(--muted);text-align:center;margin:8px auto 0;max-width:560px;overflow-wrap:anywhere;min-height:18px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(24px,6vw,42px);box-shadow:0 12px 35px rgba(90,60,30,.06);margin:22px 0 18px}
+.daylabel{text-align:center;font:600 11px var(--sans);letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.theme{text-align:center;font-size:29px;font-weight:normal;margin:12px 0 10px}
+.phase{text-align:center;font:600 13px var(--sans);color:var(--rise);letter-spacing:.5px;margin-bottom:18px}
+.action{text-align:center;font-size:clamp(19px,3.6vw,23px);line-height:1.6;margin:0 auto;max-width:570px}
+.divider{width:48px;height:1px;background:var(--gold);margin:28px auto}
+.sub{text-align:center;font:600 11px var(--sans);letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+.reframe{display:grid;gap:10px;max-width:600px;margin:0 auto}
+.rrow{border-radius:12px;padding:12px 16px}
+.rrow.from{background:#f1ede8;color:var(--muted)}
+.rrow.to{background:var(--soft)}
+.rrow b{display:block;font:600 11px var(--sans);letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+.rrow.from b{color:var(--muted)}
+.rrow.to b{color:var(--rise)}
+.rrow span{font:15px/1.6 var(--sans)}
+.rrow.from span{text-decoration:line-through;text-decoration-color:rgba(125,116,107,.5)}
+.winbox{max-width:600px;margin:0 auto}
+.winbox textarea{width:100%;min-height:84px;font:15px/1.5 var(--sans);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fffaf4;color:var(--ink);resize:vertical}
+.winmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:12px var(--sans);color:var(--muted);margin-top:8px}
+.winmeta .saved{color:var(--rise);font-weight:600}
+
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px 18px;min-height:44px;border-radius:30px;font:600 12px var(--sans);letter-spacing:.5px;cursor:pointer}
+button:hover{border-color:var(--gold);background:#fcf6ee}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--rise);border-color:var(--rise);color:#fff}
+button.primary:hover{background:var(--rise-dark)}
+.list{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:20px}
+.list.show{display:block}
+.list h2{font-size:21px;font-weight:normal;text-align:center;margin:5px 0 15px}
+.ph-h{font:600 11px var(--sans);letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin:16px 0 8px}
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+@media(min-width:560px){.days{grid-template-columns:repeat(12,minmax(0,1fr))}}
+.days button{padding:0;min-height:44px;border-radius:10px;font:600 13px Arial,sans-serif}
+.days button.past{background:#f4efe9;color:var(--muted)}
+.days button.today{border:2px solid var(--gold)}
+.days button.won{background:var(--dawn);color:var(--rise-dark)}
+.days button.won::after{content:" ★";font-size:9px}
+.days button.sel{background:var(--rise);border-color:var(--rise);color:#fff}
+.note{font:12px/1.7 var(--sans);color:var(--muted);text-align:center;margin:24px auto 0;max-width:620px}
+footer{text-align:center;font:11px var(--sans);color:#978d84;margin-top:30px;letter-spacing:.3px}
+@media(max-width:480px){.wrap{padding:16px 13px 35px}.card{border-radius:14px}.theme{font-size:25px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="langs" id="langs" aria-label="Language"></nav>
+  <header>
+    <div class="kicker" id="kicker"></div>
+    <h1 id="title"></h1>
+    <div class="tagline" id="tagline"></div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="date" id="date"></div>
+  </header>
+
+  <section class="hour" aria-live="polite">
+    <div class="hour-label" id="hourLabel"></div>
+    <div class="hour-text" id="hourText"></div>
+  </section>
+
+  <section>
+    <div class="ringbox">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="52"></circle>
+          <circle class="prog" id="prog" cx="60" cy="60" r="52"></circle>
+          <circle class="dot" id="dot" cx="112" cy="60" r="4"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-label" id="ringLabel"></div>
+          <div class="ring-day" id="ringDay">-</div>
+          <div class="ring-of" id="ringOf"></div>
+          <div class="ring-left" id="ringLeft"></div>
+        </div>
+      </div>
+    </div>
+    <div class="setup">
+      <label for="start" id="setupLabel"></label>
+      <input type="date" id="start">
+    </div>
+    <div class="progress" id="progress"></div>
+    <div class="linkrow"><button id="copyLink"></button></div>
+    <div class="linkmsg" id="linkMsg"></div>
+  </section>
+
+  <main>
+    <section class="card" aria-live="polite">
+      <div class="daylabel" id="dayLabel"></div>
+      <h2 class="theme" id="theme"></h2>
+      <div class="phase" id="phase"></div>
+      <p class="action" id="action"></p>
+      <div class="divider"></div>
+      <div class="sub" id="reframeSub"></div>
+      <div class="reframe">
+        <div class="rrow from"><b id="insteadOf"></b><span id="from"></span></div>
+        <div class="rrow to"><b id="tryLabel"></b><span id="to"></span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="sub"><label for="win" id="winSub"></label></div>
+      <div class="winbox">
+        <textarea id="win"></textarea>
+        <div class="winmeta"><span id="winStatus"></span><span id="winCount"></span></div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button id="prev"></button>
+      <button class="primary" id="today"></button>
+      <button id="next"></button>
+      <button id="toggle"></button>
+    </div>
+
+    <section class="list" id="list">
+      <h2 id="listTitle"></h2>
+      <div id="timeline"></div>
+    </section>
+
+    <p class="note" id="note"></p>
+  </main>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+(function(){
+const I18N = {"en": {"name": "English", "htmlLang": "en", "locale": null, "q": ["“", "”"], "kicker": "Fallen is not finished", "title": "Rise Again Clock", "tagline": "Fall seven times, rise eight. One step a day.", "localTime": "Your local time", "hourLabel": "Rise reminder · {h}", "ringLabel": "Rising day", "ringOf": "of {n}", "daysRising": "days rising", "phaseLine": "Phase: {p}", "complete": "Path complete. Keep rising.", "setupLabel": "The day I fell (or the day I start rising)", "progress": "{w} small wins logged · started {d}", "progressOne": "1 small win logged · started {d}", "copyBtn": "Copy my personal link", "linkDefault": "Bookmark your personal link to open your own comeback clock on any device.", "linkUpdated": "Your personal link is updated. Bookmark it to open your clock on any device.", "linkCopied": "Copied. Bookmark or save this link: {link}", "linkFallback": "Your personal link (copy and bookmark it): {link}", "dayN": "Day {n}", "keepRising": "keep rising", "today": "Today", "reframeSub": "Today's reframe", "insteadOf": "Instead of", "tryLabel": "Try", "winSub": "One small win today", "winPh": "However small: I got up on time. I sent one message. I went for a walk.", "winFuturePh": "You can log this day's win when it arrives.", "savedLocal": "Saved only in this browser.", "saved": "Saved ✓", "winCount": "{w} wins logged so far", "winCountOne": "1 win logged so far", "prev": "← Previous day", "todayBtn": "Today", "next": "Next day →", "viewAll": "View all 60 days", "hidePath": "Hide path", "listTitle": "60-day comeback path", "dayAria": "Day {n}: {t}", "note": "General encouragement and job-search guidance, not career, legal, financial or medical advice. Losing a job or failing probation can hit hard. If the weight starts to feel like too much, please talk to someone you trust, a doctor, or a helpline near you. You don't have to rise alone. Your date and win log are saved only in this browser. Your personal link carries just the date.", "footer": "Clock #4 in the reflection clock series · Showing your local time · {tz}", "phases": [["Land", "Steady yourself"], ["Learn", "Look back honestly"], ["Rebuild", "Reshape your story and tools"], ["Reach", "Reconnect and reach out"], ["Rise", "Interview, recover, keep going"]], "days": [["Breathe first", "Don't try to fix anything today. Eat a proper meal, drink water, go to bed on time.", "I failed.", "Something didn't work out. I'm still here."], ["Tell one person", "Tell one person you trust what happened, in three plain sentences.", "Nobody can know about this.", "Shame shrinks once it's said out loud."], ["Sort the admin", "List the loose ends: final pay, letters, company property, insurance, people who could give references.", "Everything is a mess.", "A list turns a mess into steps."], ["Know your runway", "Write down your monthly essentials and how many months your savings can cover.", "I'm running out of time.", "I know my runway, so I can plan."], ["Give the day a shape", "Choose a wake-up time and a stop time, and keep them like office hours.", "My days are empty.", "My day has a shape I chose."], ["Move your body", "Take a 20-minute walk outside, without your phone if you can.", "I have no energy.", "Movement makes energy."], ["Write it out", "Write what happened, unfiltered, for your eyes only. Then close the notebook.", "I keep replaying it.", "Once it's on paper it can stop circling."], ["Facts vs feelings", "Make two columns: what actually happened, and what I'm telling myself about it.", "This proves I'm not good enough.", "One outcome isn't a verdict on me."], ["Name the loss", "Write what you're grieving: the role, the income, the plans, the identity.", "I shouldn't feel this bad.", "Grief is normal after a loss."], ["Limit the scroll", "Give job boards and LinkedIn a fixed time slot. Stop comparing.", "Everyone else is doing better.", "I'm seeing their highlights, not their whole story."], ["Rest on purpose", "Take one half-day completely off, and don't feel guilty about it.", "Resting is wasting time.", "Rest is part of the rebuild."], ["Mark the landing", "Reread your Day 1 notes. Write: I have landed. Next I learn.", "I'm stuck where I fell.", "I've landed. Now I can move."], ["Ask for feedback", "If it feels safe, ask your former manager for short feedback by email or in a quick call.", "I'd rather not know.", "Feedback is free data for the next role."], ["Find the causes", "List what may have contributed: fit, expectations, skills, relationships, timing. Circle the top three.", "It was all my fault.", "There were several causes, and I can see them."], ["Own your part", "Write what was yours to change, kindly and specifically.", "I'm hopeless.", "I can name what I'd do differently."], ["Let go of the rest", "Write what was outside your control: restructures, unclear goals, a poor fit.", "I should have controlled everything.", "Some things were never mine to control."], ["Spot the pattern", "Compare with past roles. Is there anything that keeps repeating?", "This always happens to me.", "Once I can see a pattern, I can break it."], ["Count your strengths", "List ten things you do well, including things you did well in the role that ended.", "I have nothing to offer.", "My strengths didn't leave with the job."], ["Collect your wins", "Gather five achievements from your career, with numbers where you can.", "My track record is ruined.", "One ending doesn't erase years of results."], ["Define your fit", "Describe the team, manager style and pace where you do your best work.", "I'll take anything.", "The right fit protects my next probation."], ["Ask what you're great at", "Message three former colleagues and ask what they think you're best at.", "Nobody rates me.", "Other people see strengths I overlook."], ["Pick one skill gap", "Choose one gap to close in 30 days, and a free course or practice plan for it.", "I'm behind on everything.", "One gap at a time."], ["Choose a direction", "Same role, a neighbouring role, or a pivot? Write your target in one sentence.", "I don't know what I want.", "A direction doesn't have to be forever, just for now."], ["Write your lesson", "One paragraph: what this fall taught you. It becomes your interview answer.", "This was wasted time.", "This is where my best interview answer comes from."], ["Your 30-second story", "Draft it: who you are, what you're good at, what you want next.", "I don't know how to introduce myself.", "I can tell my story in 30 seconds."], ["The 'why did you leave' answer", "Keep it short, honest and forward-looking: one line on what happened, what you learned, why this role.", "They'll judge me for it.", "A calm, honest answer builds trust."], ["Say it out loud", "Record yourself giving your story and your leaving answer until both sound calm.", "I'll freeze when they ask.", "Practice makes it feel like mine."], ["Fix the top third", "Rewrite your CV headline and your three strongest outcomes.", "My CV is fine.", "The top third decides whether they read on."], ["Bullets into outcomes", "Rewrite each bullet as action, result and number.", "I just did my job.", "I made a measurable difference."], ["One CV per target", "Make one master CV for each role type you're aiming at.", "One CV fits all.", "A tailored CV gets read."], ["Refresh LinkedIn", "Update your headline and About section to match your new target.", "No one looks at my profile.", "My profile works for me while I sleep."], ["Line up references", "Ask two or three people who'll speak well of you, and brief them on your target.", "No one will vouch for me.", "People who saw my work will speak for it."], ["Start the skill sprint", "Spend 30 minutes today on the skill gap you picked.", "It's too late to learn.", "Thirty minutes a day adds up quickly."], ["Make a proof piece", "Create something small that shows your skill: a write-up, a sample, a project.", "I can't prove what I can do.", "Proof beats claims."], ["Set up a tracker", "Make a sheet: role, company, date, contact, status, next step.", "I've lost track of what I applied for.", "What gets tracked gets followed up."], ["See how far you've come", "Reread your notes from Days 1, 12 and 24. Notice the difference.", "I'm not getting anywhere.", "Look how far I've come since Day 1."], ["List 30 people", "Former colleagues, classmates, friends, mentors. Write their names down.", "I don't have a network.", "I know more people than I think."], ["Three warm messages", "Ask for 15 minutes of advice, not for a job.", "Reaching out is begging.", "Most people like to help when asked well."], ["Target ten companies", "List ten places you'd genuinely like to work, and why.", "I'll apply wherever's hiring.", "I choose where I aim."], ["Quality over volume", "Send three tailored applications today.", "More applications means more chances.", "Three careful applications beat thirty generic ones."], ["Ask for referrals", "Ask contacts at your target companies whether they'd refer you or introduce you to someone.", "A referral is a big favour.", "A referral is often a win for them too."], ["Join a community", "Go to one industry meetup, webinar or online group this week.", "I'll be the odd one out.", "Every room has someone in transition."], ["Share what you learn", "Post something useful you've learned. Mention the fall only if you want to.", "I have nothing worth saying.", "My lessons can help someone else."], ["Follow up", "Politely follow up on applications older than a week.", "Following up is annoying.", "Following up shows I'm interested."], ["Talk to a recruiter", "Brief one recruiter on your target and your 30-second story.", "Recruiters ignore people like me.", "A clear target makes me easy to place."], ["Help someone else", "Give a referral, review a CV, make an introduction.", "I'm the one who needs help.", "Giving rebuilds confidence."], ["Review your tracker", "What's getting replies, and what isn't? Adjust one thing.", "Nothing is working.", "Data shows me what to change."], ["Set a weekly rhythm", "Set weekly targets for conversations, applications and learning hours.", "I'll do it when I feel like it.", "Rhythm beats motivation."], ["Research first", "Before every interview, look up the company, the role, the interviewer and recent news.", "I'll wing it.", "Preparation calms nerves."], ["Prepare six stories", "Write STAR stories covering a win, a conflict, a failure, a lesson, leadership and teamwork.", "I'll forget my examples.", "Six prepared stories cover most questions."], ["Own the failure question", "Practise your Day 24 lesson as an answer: what happened, what you learned, what you do now.", "They'll find out and reject me.", "Owning it shows maturity."], ["Ask good questions", "Prepare three: What does success look like in 90 days? How is feedback given? What did the last person struggle with?", "Asking questions looks weak.", "My questions help me pick the right fit."], ["Mock interview", "Do a practice interview out loud with a friend.", "Practising feels awkward.", "Better awkward now than in the room."], ["Handle the no", "After a rejection: ask for feedback, note one lesson, send the next application within 24 hours.", "Another no. I give up.", "Each no moves me closer to a yes."], ["Protect your energy", "Plan rest and something kind for yourself after each interview.", "I have to push nonstop.", "Recovery keeps me in the race."], ["Know your numbers", "Set your salary range, notice period, start date and walk-away point.", "I'll take whatever they offer.", "I know what I'm worth and what I need."], ["Plan your next probation", "Draft a first-30-days plan: get expectations in writing, book regular check-ins, keep a record of your work.", "Probation will fail again.", "This time I'll walk in with a plan."], ["Letter to your future self", "Write to yourself on Day 1 of your new job.", "I can't picture getting hired.", "I can see my next start."], ["Thank your helpers", "Message the people who helped you on this path.", "I did it alone.", "I rose with help, and I'll pay it forward."], ["You rose", "Reread your win log. You got up 60 times. Keep rising until the offer comes.", "I'm not there yet.", "I'm someone who gets back up."]], "hours": ["Midnight. Nothing gets solved now. Put the phone down and rest.", "Worries are loudest at night. Write this one down and look at it at 9.", "Your worth isn't decided at 2 a.m. Let it wait until morning.", "Still awake? Breathe in for 4, hold for 4, out for 6. Do it five times.", "Rest is part of the rebuild.", "A new day is coming. You don't have to face all of it at once.", "Rise. Open the curtains and let the light in.", "Get dressed as if you have somewhere to be. You do: your future.", "Plan three things for today. Only three.", "These are your best hours. Do the hardest task first.", "One focused block: apply, write or learn. No scrolling.", "Send one message to someone in your network.", "Eat properly and step outside. Fuel the rise.", "Rejection is information, not a verdict.", "Learn for 30 minutes. Nobody can take a skill away from you.", "Follow up on one thing you started.", "Update your tracker. Progress you can see is progress you believe.", "Close the laptop at your stop time. Job hunting is work, and work ends.", "Move your body. Walk off the day.", "Be with people. You are more than a job title.", "Write down one win from today, however small.", "Forgive today's gaps. Tomorrow is another try.", "Choose tomorrow's first task, then switch off.", "You fell. You got up today. That counts. Sleep well."]}, "zh": {"name": "中文", "htmlLang": "zh-Hans", "locale": "zh-CN", "q": ["“", "”"], "kicker": "跌倒不等于结束", "title": "再起时钟", "tagline": "跌倒七次，第八次站起来。每天一步。", "localTime": "你的当地时间", "hourLabel": "再起提醒 · {h}", "ringLabel": "再起第", "ringOf": "天 · 共 {n} 天", "daysRising": "天 · 持续再起", "phaseLine": "阶段：{p}", "complete": "60天路径已完成，继续站起来。", "setupLabel": "我跌倒的那天（或开始站起来的那天）", "progress": "已记录 {w} 个小成绩 · 始于 {d}", "progressOne": "已记录 1 个小成绩 · 始于 {d}", "copyBtn": "复制我的专属链接", "linkDefault": "收藏你的专属链接，就能在任何设备上打开你的再起时钟。", "linkUpdated": "专属链接已更新。收藏它，就能在任何设备上打开。", "linkCopied": "已复制。请收藏或保存这个链接：{link}", "linkFallback": "你的专属链接（请复制并收藏）：{link}", "dayN": "第{n}天", "keepRising": "继续再起", "today": "今天", "reframeSub": "今天换个想法", "insteadOf": "与其想", "tryLabel": "不如想", "winSub": "今天的一个小成绩", "winPh": "再小也算：我按时起床了。我发了一条信息。我去散步了。", "winFuturePh": "等到这一天，再记录这一天的小成绩。", "savedLocal": "只保存在这个浏览器里。", "saved": "已保存 ✓", "winCount": "目前已记录 {w} 个小成绩", "winCountOne": "目前已记录 1 个小成绩", "prev": "← 前一天", "todayBtn": "今天", "next": "后一天 →", "viewAll": "查看全部60天", "hidePath": "收起路径", "listTitle": "60天再起之路", "dayAria": "第{n}天：{t}", "note": "这里提供的是一般性的鼓励和求职指引，并非职业、法律、财务或医疗建议。失去工作或试用期不通过，可能是很大的打击。如果觉得压力太重，请找你信任的人、医生或附近的求助热线聊一聊。你不必独自站起来。你设定的日期和成绩记录只保存在这个浏览器里，专属链接只包含日期。", "footer": "反思时钟系列第4号 · 显示你的当地时间 · {tz}", "phases": [["落地", "先稳住自己"], ["反思", "诚实地回顾"], ["重建", "重塑你的故事与工具"], ["联结", "重新联系，主动出击"], ["崛起", "面试、恢复、继续前进"]], "days": [["先呼吸", "今天不必急着解决任何事。好好吃一顿饭，多喝水，按时睡觉。", "我失败了。", "有件事没成，但我还在。"], ["告诉一个人", "找一位你信任的人，用三句话说清楚发生了什么。", "这件事不能让任何人知道。", "说出口，羞耻感就会变小。"], ["整理手续", "列出待办：最后一笔薪水、相关信函、归还公司物品、保险、可以当推荐人的人。", "一切都乱成一团。", "清单能把混乱变成步骤。"], ["算清你的跑道", "写下每月必要开支，以及存款能撑几个月。", "我快没时间了。", "我清楚自己的跑道，就能做计划。"], ["给一天定个节奏", "定一个起床时间和收工时间，像上班一样遵守。", "我的日子空荡荡的。", "我的一天，有我自己定的节奏。"], ["动一动身体", "到户外走20分钟，可以的话别带手机。", "我一点力气都没有。", "动起来，力气才会来。"], ["把它写出来", "把发生的事毫无保留地写下来，只给自己看，然后合上本子。", "我一直在脑子里重播。", "写在纸上，它就不再打转。"], ["事实与感受", "分两栏：实际发生了什么，我对自己说了什么。", "这证明我不够好。", "一个结果，不是对我的判决。"], ["承认失去", "写下你在为什么难过：那份职位、收入、计划、身份。", "我不该这么难受。", "失去之后难过是正常的。"], ["少刷屏", "给求职网站和LinkedIn定一个固定时段。别再比较。", "别人都过得比我好。", "我看到的是他们的高光，不是全部。"], ["刻意休息", "安排半天完全休息，不要有罪恶感。", "休息就是浪费时间。", "休息也是重建的一部分。"], ["确认落地", "重读第1天的笔记。写下：我已经落地，接下来去学习。", "我困在跌倒的地方。", "我已经落地，现在可以前进。"], ["请求反馈", "如果觉得安全，请前主管通过邮件或简短通话给你一些反馈。", "我宁愿不知道。", "反馈是下一份工作的免费资料。"], ["找出原因", "列出可能的因素：匹配度、期望、技能、人际关系、时机。圈出最重要的三个。", "全都是我的错。", "原因不止一个，而我看得见它们。"], ["承担你的部分", "温和而具体地写下哪些是你可以改变的。", "我没救了。", "我说得出下次会怎么做。"], ["放下其余的", "写下哪些不在你控制之内：重组、目标不清、不合适。", "我本该掌控一切。", "有些事从来不归我掌控。"], ["看清模式", "和以前的工作比较一下，有没有重复出现的情况？", "这种事总是发生在我身上。", "看得见模式，就能打破它。"], ["数一数优势", "列出十件你擅长的事，包括在刚结束的那份工作中做得好的事。", "我没什么可以给的。", "我的优势没有随工作一起离开。"], ["收集成绩", "整理职业生涯中的五项成果，尽量附上数字。", "我的履历毁了。", "一次结束，抹不掉多年的成果。"], ["定义合适", "描述让你发挥最好的团队、主管风格和工作节奏。", "什么工作我都接。", "找对环境，就是在保护下一次试用期。"], ["问问你擅长什么", "发信息给三位前同事，问他们觉得你最擅长什么。", "没人看得起我。", "别人看得见我忽略的长处。"], ["选一个技能缺口", "选一个要在30天内补上的缺口，并找一个免费课程或练习计划。", "我样样都落后。", "一次补一个缺口。"], ["选定方向", "同类职位、相近职位，还是转型？用一句话写下目标。", "我不知道自己想要什么。", "方向不必是一辈子的，只要适合现在。"], ["写下你的教训", "用一段话写：这次跌倒教会了你什么。它会成为你的面试答案。", "这段时间白费了。", "我最好的面试答案就从这里来。"], ["30秒自我介绍", "写出来：你是谁，擅长什么，下一步想做什么。", "我不知道怎么介绍自己。", "我能在30秒内讲好自己的故事。"], ["「为什么离职」的回答", "简短、诚实、向前看：一句话说明发生了什么、学到了什么、为什么想要这份工作。", "他们会因此看低我。", "冷静诚实的回答能建立信任。"], ["大声说出来", "把自我介绍和离职回答录下来，练到听起来很平静为止。", "他们一问我就会愣住。", "练多了，话就成了自己的。"], ["改好前三分之一", "重写履历的标题和你最强的三项成果。", "我的履历还行。", "前三分之一决定对方会不会读下去。"], ["把条目改成成果", "每一条都改写成：行动、结果、数字。", "我只是做好本分。", "我带来了可衡量的改变。"], ["一个目标一份履历", "为每一类目标职位准备一份主履历。", "一份履历走天下。", "量身定做的履历才会被读。"], ["更新LinkedIn", "更新标题和「关于」部分，配合新的目标。", "没人看我的主页。", "我的主页在我睡觉时也在替我工作。"], ["安排推荐人", "请两三位会替你说好话的人当推荐人，并向他们说明你的目标。", "没人会为我担保。", "见过我做事的人，会替我的工作说话。"], ["开始技能冲刺", "今天花30分钟在你选定的技能缺口上。", "现在学太晚了。", "每天30分钟，累积得很快。"], ["做一件作品", "做一件小作品来证明你的能力：一篇文章、一个样本、一个项目。", "我证明不了自己能做什么。", "证据胜过说法。"], ["建一个追踪表", "做一张表：职位、公司、日期、联系人、状态、下一步。", "我已经搞不清投了哪些。", "有追踪，才会有跟进。"], ["看看走了多远", "重读第1、12、24天的笔记，留意其中的变化。", "我一点进展都没有。", "看看从第1天到现在，我走了多远。"], ["列出30个人", "前同事、同学、朋友、导师。把名字写下来。", "我没有人脉。", "我认识的人比我以为的多。"], ["三条暖心信息", "请对方给你15分钟的建议，而不是要一份工作。", "主动联系就是在求人。", "好好开口，大多数人都乐意帮忙。"], ["锁定十家公司", "列出十家你真心想加入的公司，写下原因。", "哪里招人就投哪里。", "我自己选择瞄准的方向。"], ["质量胜过数量", "今天投出三份量身定做的申请。", "投得越多机会越多。", "三份用心的申请，胜过三十份千篇一律的。"], ["请求内推", "问问在目标公司的熟人，愿不愿意内推或介绍你认识相关的人。", "内推是很大的人情。", "内推对他们来说往往也是好事。"], ["加入一个社群", "这周参加一次行业聚会、线上讲座或网络社群。", "我会显得格格不入。", "每个场合都有正在转换跑道的人。"], ["分享你的收获", "发一篇你学到的有用内容。要不要提这次跌倒，由你决定。", "我没什么值得说的。", "我的教训能帮到别人。"], ["跟进", "礼貌地跟进超过一周没有回音的申请。", "跟进很烦人。", "跟进表示我有诚意。"], ["联系猎头", "向一位猎头说明你的目标和30秒自我介绍。", "猎头不会理我这种人。", "目标清楚，别人才好帮我配对。"], ["帮帮别人", "给别人一个内推、帮忙看履历，或介绍一个人。", "需要帮忙的是我。", "付出能重建自信。"], ["检视追踪表", "哪些有回音，哪些没有？调整一件事。", "什么都没用。", "数据告诉我该改什么。"], ["定下每周节奏", "为对话、申请和学习时数定下每周目标。", "有心情再做吧。", "节奏胜过动力。"], ["先做功课", "每次面试前，查一查公司、职位、面试官和近期新闻。", "到时随机应变吧。", "准备能让人冷静。"], ["准备六个故事", "用STAR写出六个故事：成果、冲突、失败、教训、领导力、团队合作。", "我会想不起例子。", "六个准备好的故事能应付大多数问题。"], ["直面失败题", "把第24天的教训练成答案：发生了什么、学到了什么、现在怎么做。", "他们会发现，然后拒绝我。", "坦然承认，显示成熟。"], ["问好问题", "准备三个：90天内怎样算成功？反馈是怎么给的？上一任遇到了什么困难？", "提问显得我很弱。", "我的问题帮我找到合适的地方。"], ["模拟面试", "找朋友大声地做一次模拟面试。", "练习很尴尬。", "现在尴尬，总比在面试时尴尬好。"], ["面对拒绝", "被拒之后：请求反馈，记下一个教训，24小时内投出下一份申请。", "又被拒了，我放弃。", "每一个「不」都让我更接近「好」。"], ["保护你的能量", "每次面试后，安排休息，也为自己做一件好事。", "我必须不停地冲。", "恢复让我能坚持到底。"], ["清楚你的数字", "定下薪资范围、通知期、可入职日期和底线。", "他们给什么我就接什么。", "我知道自己的价值和需要。"], ["计划下一次试用期", "拟一份前30天计划：书面确认期望、定期沟通、记录你的工作。", "试用期又会失败。", "这一次，我带着计划进去。"], ["写信给未来的自己", "写一封信给新工作第一天的自己。", "我想象不到自己被录取。", "我看得见下一个起点。"], ["感谢帮助你的人", "发信息给这一路上帮过你的人。", "我是一个人撑过来的。", "我是被扶着站起来的，也会把这份帮助传下去。"], ["你站起来了", "重读你的成绩记录。你已经站起来60次了。继续站起来，直到录取通知到来。", "我还没到。", "我是一个会重新站起来的人。"]], "hours": ["午夜了。现在什么都解决不了。放下手机，休息吧。", "夜里的担心最大声。把它写下来，早上9点再看。", "凌晨两点决定不了你的价值。等到早上再说。", "还醒着？吸气4秒，屏住4秒，呼气6秒。做五次。", "休息也是重建的一部分。", "新的一天快来了。你不必一次面对全部。", "起来吧。拉开窗帘，让光进来。", "像要出门上班一样穿好衣服。你确实要去一个地方：你的未来。", "为今天定三件事。只要三件。", "这是你状态最好的时段。先做最难的事。", "专注一段时间：申请、写作或学习。不要刷屏。", "给人脉里的一个人发一条信息。", "好好吃饭，出去走走。为再起加油。", "拒绝是信息，不是判决。", "学习30分钟。技能是没人拿得走的。", "跟进一件你已经开始的事。", "更新你的追踪表。看得见的进展，才让人相信进展。", "到收工时间就合上电脑。求职也是工作，工作有下班的时候。", "动动身体，走一走，把一天的疲惫甩掉。", "和人在一起。你不只是一个职称。", "写下今天的一个小成绩，再小也算。", "原谅今天的不足。明天再来一次。", "定好明天的第一件事，然后关机。", "你跌倒了，但今天你站起来了。这很重要。晚安。"]}, "ms": {"name": "Bahasa Melayu", "htmlLang": "ms", "locale": "ms-SG", "q": ["“", "”"], "kicker": "Jatuh bukan bermakna tamat", "title": "Jam Bangkit Semula", "tagline": "Jatuh tujuh kali, bangkit lapan kali. Satu langkah sehari.", "localTime": "Waktu tempatan anda", "hourLabel": "Peringatan bangkit · {h}", "ringLabel": "Hari bangkit", "ringOf": "daripada {n}", "daysRising": "hari bangkit", "phaseLine": "Fasa: {p}", "complete": "Perjalanan 60 hari selesai. Teruskan bangkit.", "setupLabel": "Hari saya jatuh (atau hari saya mula bangkit)", "progress": "{w} kejayaan kecil dicatat · bermula {d}", "progressOne": "1 kejayaan kecil dicatat · bermula {d}", "copyBtn": "Salin pautan peribadi saya", "linkDefault": "Tandakan pautan peribadi anda untuk membuka jam anda pada mana-mana peranti.", "linkUpdated": "Pautan peribadi anda sudah dikemas kini. Tandakannya untuk membuka jam anda pada mana-mana peranti.", "linkCopied": "Disalin. Tandakan atau simpan pautan ini: {link}", "linkFallback": "Pautan peribadi anda (salin dan simpan): {link}", "dayN": "Hari {n}", "keepRising": "teruskan bangkit", "today": "Hari ini", "reframeSub": "Sudut pandang baharu hari ini", "insteadOf": "Daripada berfikir", "tryLabel": "Cuba fikir", "winSub": "Satu kejayaan kecil hari ini", "winPh": "Sekecil mana pun: Saya bangun tepat pada waktunya. Saya menghantar satu mesej. Saya berjalan kaki.", "winFuturePh": "Anda boleh mencatat kejayaan hari ini apabila harinya tiba.", "savedLocal": "Disimpan dalam pelayar ini sahaja.", "saved": "Disimpan ✓", "winCount": "{w} kejayaan dicatat setakat ini", "winCountOne": "1 kejayaan dicatat setakat ini", "prev": "← Hari sebelumnya", "todayBtn": "Hari ini", "next": "Hari seterusnya →", "viewAll": "Lihat kesemua 60 hari", "hidePath": "Sembunyikan", "listTitle": "Perjalanan bangkit 60 hari", "dayAria": "Hari {n}: {t}", "note": "Dorongan umum dan panduan mencari kerja, bukan nasihat kerjaya, undang-undang, kewangan atau perubatan. Kehilangan pekerjaan atau gagal tempoh percubaan boleh menjadi tamparan yang berat. Jika bebannya terasa terlalu berat, bercakaplah dengan orang yang anda percayai, doktor, atau talian bantuan berdekatan. Anda tidak perlu bangkit seorang diri. Tarikh dan catatan kejayaan anda disimpan dalam pelayar ini sahaja. Pautan peribadi anda hanya mengandungi tarikh.", "footer": "Jam #4 dalam siri jam renungan · Memaparkan waktu tempatan anda · {tz}", "phases": [["Mendarat", "Tenangkan diri"], ["Belajar", "Menoleh ke belakang dengan jujur"], ["Membina", "Susun semula cerita dan bekalan anda"], ["Menghubungi", "Berhubung semula dan melangkah keluar"], ["Bangkit", "Temu duga, pulih, terus melangkah"]], "days": [["Tarik nafas dahulu", "Jangan tergesa-gesa membetulkan apa-apa hari ini. Makan dengan sempurna, minum air, tidur pada waktunya.", "Saya gagal.", "Ada perkara yang tidak menjadi. Saya masih di sini."], ["Ceritakan kepada seorang", "Ceritakan apa yang berlaku kepada seorang yang anda percayai, dalam tiga ayat yang mudah.", "Tiada siapa boleh tahu.", "Rasa malu mengecil apabila diluahkan."], ["Selesaikan urusan pentadbiran", "Senaraikan perkara yang belum selesai: gaji terakhir, surat-surat, barang syarikat, insurans, orang yang boleh menjadi rujukan.", "Semuanya kucar-kacir.", "Senarai mengubah kekacauan menjadi langkah."], ["Ketahui berapa lama anda boleh bertahan", "Tulis perbelanjaan asas bulanan dan berapa bulan simpanan anda boleh menampungnya.", "Masa saya hampir habis.", "Saya tahu berapa lama saya boleh bertahan, jadi saya boleh merancang."], ["Beri rentak pada hari anda", "Tetapkan waktu bangun dan waktu berhenti, dan patuhinya seperti waktu pejabat.", "Hari-hari saya kosong.", "Hari saya ada rentak yang saya pilih sendiri."], ["Gerakkan badan", "Berjalan kaki 20 minit di luar, tanpa telefon bimbit jika boleh.", "Saya tiada tenaga.", "Bergerak menghasilkan tenaga."], ["Tuliskan", "Tulis apa yang berlaku tanpa ditapis, untuk diri anda sahaja. Kemudian tutup buku itu.", "Saya asyik mengulangnya dalam kepala.", "Apabila sudah ditulis, ia boleh berhenti berlegar."], ["Fakta lawan perasaan", "Buat dua lajur: apa yang benar-benar berlaku, dan apa yang saya katakan kepada diri sendiri.", "Ini bukti saya tidak cukup baik.", "Satu keputusan bukan hukuman ke atas diri saya."], ["Akui kehilangan", "Tulis apa yang anda sedihkan: jawatan, pendapatan, rancangan, identiti.", "Saya tidak sepatutnya rasa seteruk ini.", "Bersedih selepas kehilangan adalah perkara biasa."], ["Hadkan menatal", "Tetapkan masa khusus untuk laman jawatan kosong dan LinkedIn. Berhenti membandingkan diri.", "Semua orang lebih berjaya daripada saya.", "Yang saya lihat hanya detik terbaik mereka, bukan cerita sepenuhnya."], ["Berehat dengan sengaja", "Ambil cuti setengah hari sepenuhnya, tanpa rasa bersalah.", "Berehat itu membuang masa.", "Rehat ialah sebahagian daripada membina semula."], ["Tandakan pendaratan", "Baca semula catatan Hari 1. Tulis: Saya sudah mendarat. Seterusnya saya belajar.", "Saya terperangkap di tempat saya jatuh.", "Saya sudah mendarat. Sekarang saya boleh bergerak."], ["Minta maklum balas", "Jika terasa selamat, minta maklum balas ringkas daripada bekas pengurus anda melalui e-mel atau panggilan singkat.", "Lebih baik saya tidak tahu.", "Maklum balas ialah data percuma untuk pekerjaan seterusnya."], ["Cari puncanya", "Senaraikan faktor yang mungkin terlibat: kesesuaian, jangkaan, kemahiran, hubungan, masa. Bulatkan tiga yang utama.", "Semuanya salah saya.", "Puncanya lebih daripada satu, dan saya dapat melihatnya."], ["Terima bahagian anda", "Tulis dengan lembut dan khusus apa yang sebenarnya boleh anda ubah.", "Saya tiada harapan.", "Saya boleh menyatakan apa yang akan saya lakukan secara berbeza."], ["Lepaskan selebihnya", "Tulis apa yang di luar kawalan anda: penstrukturan semula, sasaran yang tidak jelas, ketidaksesuaian.", "Sepatutnya saya dapat mengawal semuanya.", "Ada perkara yang memang bukan dalam kawalan saya."], ["Kenal pasti coraknya", "Bandingkan dengan pekerjaan sebelum ini. Adakah sesuatu yang berulang?", "Perkara ini selalu berlaku kepada saya.", "Corak yang kelihatan boleh dipatahkan."], ["Kira kekuatan anda", "Senaraikan sepuluh perkara yang anda mahir, termasuk yang anda lakukan dengan baik dalam pekerjaan yang baru berakhir.", "Saya tiada apa-apa untuk ditawarkan.", "Kekuatan saya tidak hilang bersama pekerjaan itu."], ["Kumpulkan pencapaian", "Kumpulkan lima pencapaian dalam kerjaya anda, dengan angka jika boleh.", "Rekod kerja saya sudah musnah.", "Satu pengakhiran tidak memadamkan hasil bertahun-tahun."], ["Tentukan kesesuaian", "Gambarkan pasukan, gaya pengurus dan rentak kerja yang membolehkan anda bekerja dengan terbaik.", "Apa-apa pun saya terima.", "Tempat yang sesuai melindungi tempoh percubaan seterusnya."], ["Tanya kelebihan anda", "Hantar mesej kepada tiga bekas rakan sekerja, tanya apa yang mereka rasa paling anda mahir.", "Tiada siapa menghargai saya.", "Orang lain nampak kekuatan yang saya terlepas pandang."], ["Pilih satu kelemahan", "Pilih satu kemahiran untuk diperbaiki dalam 30 hari, berserta kursus percuma atau rancangan latihan.", "Saya ketinggalan dalam segala-galanya.", "Satu kelemahan pada satu masa."], ["Pilih hala tuju", "Peranan yang sama, peranan yang berkaitan, atau bertukar bidang? Tulis sasaran anda dalam satu ayat.", "Saya tidak tahu apa yang saya mahu.", "Hala tuju tidak perlu untuk selamanya, cukup untuk sekarang."], ["Tulis pengajaran anda", "Satu perenggan: apa yang diajar oleh kejatuhan ini. Ia akan menjadi jawapan temu duga anda.", "Masa ini terbuang begitu sahaja.", "Dari sinilah datangnya jawapan temu duga terbaik saya."], ["Cerita 30 saat anda", "Susun: siapa anda, apa kemahiran anda, apa yang anda mahu seterusnya.", "Saya tidak tahu cara memperkenalkan diri.", "Saya boleh menceritakan diri saya dalam 30 saat."], ["Jawapan “kenapa berhenti”", "Ringkas, jujur dan memandang ke hadapan: satu ayat tentang apa yang berlaku, apa yang anda pelajari, dan kenapa peranan ini.", "Mereka akan menilai saya kerananya.", "Jawapan yang tenang dan jujur membina kepercayaan."], ["Sebut dengan lantang", "Rakam diri anda menyampaikan cerita dan jawapan tentang berhenti kerja sehingga kedua-duanya kedengaran tenang.", "Saya akan kaku apabila ditanya.", "Latihan menjadikannya milik saya."], ["Baiki satu pertiga atas", "Tulis semula tajuk resume dan tiga hasil terkuat anda.", "Resume saya sudah memadai.", "Satu pertiga atas menentukan sama ada mereka terus membaca."], ["Ubah poin menjadi hasil", "Tulis semula setiap poin sebagai tindakan, hasil dan angka.", "Saya cuma menjalankan tugas.", "Saya membawa perubahan yang boleh diukur."], ["Satu resume bagi setiap sasaran", "Sediakan satu resume induk bagi setiap jenis peranan yang anda sasarkan.", "Satu resume untuk semua.", "Resume yang disesuaikan akan dibaca."], ["Kemas kini LinkedIn", "Kemas kini tajuk dan bahagian Perihal supaya sepadan dengan sasaran baharu anda.", "Tiada siapa melihat profil saya.", "Profil saya bekerja untuk saya walaupun ketika saya tidur."], ["Sediakan rujukan", "Minta dua atau tiga orang yang akan bercakap baik tentang anda, dan terangkan sasaran anda kepada mereka.", "Tiada siapa mahu menjamin saya.", "Orang yang pernah melihat kerja saya akan bersuara untuknya."], ["Mulakan pecutan kemahiran", "Luangkan 30 minit hari ini untuk kemahiran yang anda pilih.", "Sudah terlambat untuk belajar.", "Tiga puluh minit sehari cepat bertambah."], ["Hasilkan bukti kerja", "Hasilkan sesuatu yang kecil untuk menunjukkan kemahiran anda: tulisan, contoh atau projek.", "Saya tidak dapat membuktikan kebolehan saya.", "Bukti lebih kuat daripada dakwaan."], ["Sediakan penjejak", "Buat jadual: peranan, syarikat, tarikh, orang hubungan, status, langkah seterusnya.", "Saya sudah lupa ke mana saya memohon.", "Apa yang dijejak akan disusuli."], ["Lihat sejauh mana", "Baca semula catatan Hari 1, 12 dan 24. Perhatikan perbezaannya.", "Saya tidak ke mana-mana.", "Lihat sejauh mana saya melangkah sejak Hari 1."], ["Senaraikan 30 orang", "Bekas rakan sekerja, rakan sekolah, kawan, mentor. Tulis nama mereka.", "Saya tiada rangkaian.", "Saya kenal lebih ramai orang daripada yang saya sangka."], ["Tiga mesej mesra", "Minta 15 minit untuk nasihat, bukan minta pekerjaan.", "Menghubungi orang sama seperti meminta-minta.", "Kebanyakan orang suka membantu jika diminta dengan baik."], ["Sasarkan sepuluh syarikat", "Senaraikan sepuluh tempat yang benar-benar anda mahu sertai, dan sebabnya.", "Saya memohon di mana-mana sahaja yang ada jawatan kosong.", "Saya yang memilih ke mana saya membidik."], ["Kualiti mengatasi kuantiti", "Hantar tiga permohonan yang disesuaikan hari ini.", "Lebih banyak permohonan, lebih banyak peluang.", "Tiga permohonan yang teliti mengatasi tiga puluh yang sambil lewa."], ["Minta rujukan dalaman", "Tanya kenalan di syarikat sasaran anda sama ada mereka sudi mencadangkan anda atau memperkenalkan anda kepada seseorang.", "Rujukan dalaman itu permintaan yang besar.", "Rujukan dalaman selalunya menguntungkan mereka juga."], ["Sertai komuniti", "Hadiri satu pertemuan industri, webinar atau kumpulan dalam talian minggu ini.", "Saya akan rasa terasing.", "Dalam setiap ruang ada orang yang sedang beralih arah."], ["Kongsi pengajaran anda", "Siarkan sesuatu yang berguna yang anda pelajari. Sebut tentang kejatuhan anda hanya jika anda mahu.", "Tiada apa yang berbaloi untuk saya katakan.", "Pengajaran saya boleh membantu orang lain."], ["Buat susulan", "Buat susulan dengan sopan bagi permohonan yang sudah melebihi seminggu.", "Membuat susulan itu menjengkelkan.", "Susulan menunjukkan saya bersungguh-sungguh."], ["Bercakap dengan perekrut", "Terangkan sasaran dan cerita 30 saat anda kepada seorang perekrut.", "Perekrut tidak hiraukan orang seperti saya.", "Sasaran yang jelas memudahkan saya dipadankan."], ["Bantu orang lain", "Beri rujukan, semak resume seseorang atau perkenalkan seseorang.", "Sayalah yang perlukan bantuan.", "Memberi membina semula keyakinan diri."], ["Semak penjejak anda", "Mana yang mendapat balasan, mana yang tidak? Ubah satu perkara.", "Tiada apa yang berkesan.", "Data menunjukkan apa yang perlu saya ubah."], ["Tetapkan rentak mingguan", "Tetapkan sasaran mingguan untuk perbualan, permohonan dan jam pembelajaran.", "Nanti sahaja bila ada mood.", "Rentak mengatasi motivasi."], ["Buat kajian dahulu", "Sebelum setiap temu duga, kaji syarikat, peranan, penemu duga dan berita terkini.", "Saya akan buat secara spontan sahaja.", "Persediaan menenangkan saraf."], ["Sediakan enam cerita", "Tulis cerita STAR tentang kejayaan, konflik, kegagalan, pengajaran, kepimpinan dan kerja berpasukan.", "Saya akan terlupa contoh-contohnya.", "Enam cerita yang disediakan dapat menjawab kebanyakan soalan."], ["Hadapi soalan kegagalan", "Latih pengajaran Hari 24 sebagai jawapan: apa yang berlaku, apa yang dipelajari, apa yang anda lakukan sekarang.", "Mereka akan tahu dan menolak saya.", "Mengakuinya menunjukkan kematangan."], ["Tanya soalan yang baik", "Sediakan tiga: Apakah kejayaan dalam 90 hari? Bagaimana maklum balas diberikan? Apakah cabaran orang sebelum ini?", "Bertanya membuatkan saya nampak lemah.", "Soalan saya membantu saya memilih tempat yang sesuai."], ["Temu duga olok-olok", "Buat latihan temu duga dengan lantang bersama seorang kawan.", "Berlatih terasa janggal.", "Lebih baik janggal sekarang daripada di bilik temu duga."], ["Hadapi penolakan", "Selepas ditolak: minta maklum balas, catat satu pengajaran, hantar permohonan seterusnya dalam masa 24 jam.", "Ditolak lagi. Saya mengalah.", "Setiap “tidak” membawa saya lebih dekat kepada “ya”."], ["Jaga tenaga anda", "Rancang rehat dan sesuatu yang menggembirakan diri selepas setiap temu duga.", "Saya mesti terus memecut tanpa henti.", "Pemulihan membolehkan saya terus bertahan."], ["Ketahui angka anda", "Tetapkan julat gaji, tempoh notis, tarikh mula dan had yang anda tidak akan kompromi.", "Saya terima apa sahaja tawaran mereka.", "Saya tahu nilai dan keperluan saya."], ["Rancang tempoh percubaan seterusnya", "Sediakan rancangan 30 hari pertama: minta jangkaan secara bertulis, jadualkan perbincangan berkala, simpan rekod kerja anda.", "Tempoh percubaan akan gagal lagi.", "Kali ini saya masuk dengan rancangan."], ["Surat kepada diri anda kelak", "Tulis surat kepada diri anda pada hari pertama pekerjaan baharu.", "Saya tidak dapat membayangkan diri saya diterima bekerja.", "Saya dapat melihat permulaan saya yang seterusnya."], ["Ucap terima kasih", "Hantar mesej kepada mereka yang membantu anda sepanjang perjalanan ini.", "Saya melaluinya seorang diri.", "Saya bangkit dengan bantuan, dan saya akan membalasnya kepada orang lain."], ["Anda sudah bangkit", "Baca semula catatan kejayaan anda. Anda sudah bangkit 60 kali. Teruskan bangkit sehingga tawaran itu tiba.", "Saya belum sampai.", "Saya seorang yang sentiasa bangkit semula."]], "hours": ["Tengah malam. Tiada apa yang dapat diselesaikan sekarang. Letakkan telefon dan berehatlah.", "Kerisauan paling lantang pada waktu malam. Tulis yang satu ini dan lihat semula pukul 9 pagi.", "Nilai diri anda tidak ditentukan pada pukul 2 pagi. Biarkan ia menunggu sehingga pagi.", "Masih berjaga? Tarik nafas 4 kiraan, tahan 4, hembus 6. Ulang lima kali.", "Rehat ialah sebahagian daripada membina semula.", "Hari baharu akan tiba. Anda tidak perlu menghadapinya sekali gus.", "Bangun. Buka langsir dan biarkan cahaya masuk.", "Berpakaianlah seolah-olah anda ada tempat untuk dituju. Memang ada: masa depan anda.", "Rancang tiga perkara untuk hari ini. Tiga sahaja.", "Inilah waktu terbaik anda. Lakukan tugas paling sukar dahulu.", "Satu blok fokus: memohon, menulis atau belajar. Jangan menatal.", "Hantar satu mesej kepada seseorang dalam rangkaian anda.", "Makan dengan sempurna dan keluar sebentar. Isi tenaga untuk bangkit.", "Penolakan ialah maklumat, bukan hukuman.", "Belajar selama 30 minit. Kemahiran tidak boleh dirampas oleh sesiapa.", "Buat susulan bagi satu perkara yang sudah anda mulakan.", "Kemas kini penjejak anda. Kemajuan yang kelihatan ialah kemajuan yang dipercayai.", "Tutup komputer riba pada waktu berhenti anda. Mencari kerja juga satu kerja, dan kerja ada penghujungnya.", "Gerakkan badan. Lepaskan penat hari ini dengan berjalan.", "Luangkan masa bersama orang lain. Anda lebih daripada sekadar jawatan.", "Tulis satu kejayaan hari ini, sekecil mana pun.", "Maafkan kekurangan hari ini. Esok ada peluang lagi.", "Tetapkan tugas pertama esok, kemudian rehatkan fikiran.", "Anda jatuh. Hari ini anda bangkit. Itu bermakna. Selamat tidur."]}, "sg": {"name": "Singlish", "htmlLang": "en-SG", "locale": "en-SG", "q": ["“", "”"], "kicker": "Fall down nevermind, can stand up one", "title": "Rise Again Clock lah", "tagline": "Fall down seven times, stand up eight. One day one step, slowly can.", "localTime": "Your time now", "hourLabel": "Rise reminder · {h}", "ringLabel": "Rising day", "ringOf": "of {n}", "daysRising": "days rising liao", "phaseLine": "Phase: {p}", "complete": "60 days done liao. Keep rising!", "setupLabel": "The day I fell (or the day I start standing up)", "progress": "{w} small wins logged · start from {d}", "progressOne": "1 small win logged · start from {d}", "copyBtn": "Copy my own link", "linkDefault": "Bookmark your own link, then can open your clock on any device.", "linkUpdated": "Your link updated already. Bookmark it, can open on any device.", "linkCopied": "Copied liao. Bookmark or save this link: {link}", "linkFallback": "Your own link (copy and bookmark ok): {link}", "dayN": "Day {n}", "keepRising": "keep rising", "today": "Today", "reframeSub": "Today's mindset switch", "insteadOf": "Don't think", "tryLabel": "Think this instead", "winSub": "One small win today", "winPh": "Small also count: I woke up on time. I sent one message. I went for a walk.", "winFuturePh": "Wait for this day to come, then log the win ok.", "savedLocal": "Only saved in this browser.", "saved": "Saved liao ✓", "winCount": "{w} wins logged so far", "winCountOne": "1 win logged so far", "prev": "← Day before", "todayBtn": "Today", "next": "Next day →", "viewAll": "See all 60 days", "hidePath": "Hide", "listTitle": "60-day comeback path", "dayAria": "Day {n}: {t}", "note": "This one is general encouragement and job-hunting tips only, not career, legal, money or medical advice. Losing a job or failing probation can feel damn heavy. If it feels like too much, please talk to someone you trust, a doctor, or a helpline. You don't need to stand up alone. Your date and win log are only saved in this browser. Your own link only carries the date.", "footer": "Clock #4 in the reflection clock series · Singlish edition · Showing your local time · {tz}", "phases": [["Land", "Steady yourself first"], ["Learn", "Look back honestly"], ["Rebuild", "Fix your story and tools"], ["Reach", "Reconnect and go out there"], ["Rise", "Interview, recover, keep going"]], "days": [["Breathe first lah", "Today don't need to fix anything. Makan properly, drink water, sleep on time.", "I fail already.", "Something never work out only. I'm still here what."], ["Tell one kaki", "Find one person you trust and tell them what happened. Three sentences enough.", "Cannot let anybody know.", "Say it out, the paiseh feeling become smaller."], ["Settle the admin", "List down: last pay, letters, company stuff to return, insurance, who can be your referee.", "Everything so messy sia.", "Write a list, the mess become steps."], ["Count your runway", "Write down your monthly must-spend, and how many months your savings can tahan.", "Confirm run out of time already.", "Know my runway, then can plan."], ["Give the day a shape", "Fix one wake-up time and one knock-off time, follow like office hours.", "Every day so empty.", "My day got rhythm, and I choose it."], ["Go walk walk", "Go outside and walk 20 minutes. If can, don't bring your phone.", "Got no energy at all.", "Move a bit, the energy will come."], ["Write it all out", "Write what happened, no filter, only for yourself. Then close the book.", "Keep replaying in my head.", "Once written down, it can stop going round and round."], ["Fact vs feeling", "Two columns: what really happened, and what I keep telling myself.", "This one prove I not good enough.", "One result is not the verdict on me."], ["Admit the loss", "Write what you're sad about: the job, the pay, the plans, who you thought you were.", "Shouldn't feel so jialat.", "Lose something, feel sad is normal."], ["Stop the scrolling", "Chope a fixed time for job portals and LinkedIn. Stop comparing.", "Everybody doing better than me.", "I only see their highlights, not the whole story."], ["Rest, no guilt", "Take one half-day fully off. Don't feel bad about it.", "Rest is wasting time.", "Rest is also part of building back."], ["Landed already", "Read back your Day 1 notes. Write: I landed. Next, I learn.", "Stuck where I fell.", "Landed already. Now can move."], ["Ask for feedback", "If you feel safe, ask your ex-boss for short feedback by email or a quick call.", "Better don't know.", "Feedback is free data for the next job."], ["Find the reasons", "List what could have caused it: fit, expectations, skills, relationships, timing. Circle the top three.", "All my fault one.", "Got a few reasons, and I can see them."], ["Own your part", "Write what was yours to change. Be kind, be specific.", "I hopeless already.", "I can say what I'll do differently."], ["Let go of the rest", "Write what was out of your control: restructure, unclear goals, wrong fit.", "Should have controlled everything.", "Some things were never in my hands."], ["Spot the pattern", "Compare with your past jobs. Anything keep repeating?", "Always happen to me one.", "See the pattern, then can break it."], ["Count your strengths", "List ten things you're good at, including what you did well in the job that just ended.", "I got nothing to offer.", "My strengths never leave with the job."], ["Collect your wins", "Gather five achievements from your career. Put numbers if can.", "My track record finish already.", "One ending cannot erase years of results."], ["Know your fit", "Describe the team, boss style and pace where you work best.", "Anything also can, I take.", "The right fit protects my next probation."], ["Ask what you're steady at", "Message three ex-colleagues and ask what they think you're best at.", "Nobody rate me.", "Other people see strengths I overlook."], ["Pick one skill gap", "Choose one gap to close in 30 days, plus one free course or practice plan.", "I'm behind in everything.", "One gap at a time can already."], ["Choose a direction", "Same role, nearby role, or switch track? Write your target in one sentence.", "Don't know what I want.", "Direction no need to be forever. For now is enough."], ["Write your lesson", "One paragraph: what this fall taught you. This one become your interview answer.", "This period all wasted.", "My best interview answer comes from here."], ["Your 30-second story", "Draft it: who you are, what you're good at, what you want next.", "Don't know how to introduce myself.", "Can tell my story in 30 seconds."], ["The ‘why you left’ answer", "Short, honest, look forward: one line on what happened, what you learned, why this role.", "Sure kena judged.", "A calm, honest answer builds trust."], ["Say it out loud", "Record yourself saying your story and your leaving answer until both sound calm.", "Kena ask, sure freeze.", "Practise enough, it becomes mine."], ["Fix the top third", "Rewrite your CV headline and your three strongest results.", "My CV ok what.", "The top third decides whether they read on."], ["Bullets into results", "Rewrite each bullet as action, result, number.", "I just do my job only.", "I made a difference you can measure."], ["One CV per target", "Make one master CV for each type of role you're aiming for.", "One CV can use for all.", "Tailored CV then people read."], ["Refresh LinkedIn", "Update your headline and About section to match your new target.", "Nobody look at my profile one.", "My profile works for me even when I sleep."], ["Line up referees", "Ask two or three people who'll say good things about you, and brief them on your target.", "Nobody will vouch for me.", "People who saw my work will speak for it."], ["Start the skill sprint", "Spend 30 minutes today on the skill gap you picked.", "Too late to learn already.", "30 minutes a day adds up very fast."], ["Make a proof piece", "Make something small to show your skill: a write-up, a sample, a project.", "Cannot prove what I can do.", "Proof beats talk."], ["Set up a tracker", "Make a sheet: role, company, date, contact, status, next step.", "Lost track of where I applied already.", "Got track, then got follow-up."], ["See how far you came", "Read back your notes from Day 1, 12 and 24. Notice the difference.", "Not going anywhere one.", "Look how far I came since Day 1."], ["List 30 people", "Ex-colleagues, schoolmates, friends, mentors. Write down their names.", "I got no network.", "I know more people than I think."], ["Three warm messages", "Ask for 15 minutes of advice, not for a job.", "Reach out like begging.", "Ask nicely, most people are happy to help."], ["Target ten companies", "List ten places you really want to join, and why.", "Anywhere hiring, I just apply.", "I choose where I aim."], ["Quality over quantity", "Send three tailored applications today.", "Spam more, more chance.", "Three careful ones beat thirty copy-paste ones."], ["Ask for referrals", "Ask contacts at your target companies whether they can refer you or intro you to someone.", "Referral is a big favour leh.", "A referral is usually good for them also."], ["Join one community", "Go to one industry meetup, webinar or online group this week.", "Sure I very out of place.", "Every room got people in transition also."], ["Share what you learn", "Post something useful you learned. Mention the fall only if you want to.", "Nothing worth saying one.", "My lessons can help somebody else."], ["Follow up", "Politely follow up on applications more than one week old.", "Follow up very annoying.", "Following up shows I'm serious."], ["Talk to a recruiter", "Brief one recruiter on your target and your 30-second story.", "Recruiters won't bother with people like me.", "Clear target, easier for them to match me."], ["Help somebody else", "Give a referral, review a CV, make an intro.", "I'm the one who needs help.", "Giving builds back confidence."], ["Check your tracker", "Which ones got reply, which ones never? Change one thing.", "Nothing work.", "The data tells me what to change."], ["Set a weekly rhythm", "Set weekly targets for chats, applications and learning hours.", "Do when got mood lah.", "Rhythm beats motivation."], ["Do your homework", "Before every interview, check the company, role, interviewer and latest news.", "Go there then anyhow whack.", "Prepare first, the nerves calm down."], ["Prepare six stories", "Write STAR stories: a win, a conflict, a failure, a lesson, leadership, teamwork.", "Sure blur, forget my examples.", "Six stories ready, most questions can handle."], ["Face the failure question", "Practise your Day 24 lesson as an answer: what happened, what you learned, what you do now.", "They find out, sure reject me.", "Owning it shows maturity."], ["Ask good questions", "Prepare three: What does success look like in 90 days? How is feedback given? What did the last person struggle with?", "Ask questions look weak.", "My questions help me pick the right place."], ["Mock interview", "Do one practice interview out loud with a friend.", "Practising very awkward.", "Awkward now better than awkward in the room."], ["Handle the no", "After a rejection: ask for feedback, write one lesson, send the next application within 24 hours.", "Kena rejected again. Give up lah.", "Every no brings me closer to a yes."], ["Protect your energy", "Plan rest and something shiok for yourself after each interview.", "Must chiong nonstop.", "Recover properly, then can keep going."], ["Know your numbers", "Set your salary range, notice period, start date and walk-away point.", "They give what, I take what.", "I know my worth and what I need."], ["Plan your next probation", "Draft a first-30-days plan: get expectations in writing, book regular check-ins, keep records of your work.", "Probation sure fail again.", "This time I go in with a plan."], ["Letter to future you", "Write a letter to yourself on Day 1 of your new job.", "Cannot imagine getting hired.", "Can see my next start already."], ["Thank your kakis", "Message the people who helped you along the way.", "I tahan alone.", "I stood up with help, and I'll pay it forward."], ["You rose already", "Read back your win log. You stood up 60 times. Keep going until the offer comes.", "Not there yet leh.", "I'm someone who always stands up again."]], "hours": ["Midnight already. Now cannot solve anything one. Put down the phone and go rest.", "At night the worries talk the loudest. Write this one down, look again at 9am.", "2am cannot decide your worth. Let it wait till morning.", "Still awake ah? Breathe in 4, hold 4, out 6. Do five times.", "Rest is also part of building back.", "New day coming soon. No need to face everything in one shot.", "Wake up. Open the curtains, let the light in.", "Get dressed like you got somewhere to go. You do: your future.", "Plan three things for today. Three only, enough already.", "These are your best hours. Do the toughest thing first.", "One focus block: apply, write or learn. No scrolling hor.", "Send one message to someone in your network.", "Makan properly, go outside a bit. Fuel up for the rise.", "Rejection is information, not a verdict.", "Learn for 30 minutes. Skills nobody can take away from you.", "Follow up on one thing you started.", "Update your tracker. See the progress, then you believe the progress.", "Knock-off time, close the laptop. Job hunting is work, and work also got knock-off.", "Move your body. Go walk off the day.", "Spend time with people. You're more than your job title.", "Write down one win from today. Small also count.", "Today got gaps, nevermind. Tomorrow try again.", "Pick tomorrow's first task, then switch off.", "You fell. Today you stood up. That one counts. Good night."]}, "ja": {"name": "日本語", "htmlLang": "ja", "locale": "ja-JP", "q": ["「", "」"], "kicker": "転んでも、終わりじゃない", "title": "再起の時計", "tagline": "七転び八起き。一日一歩。", "localTime": "あなたの現地時間", "hourLabel": "再起のひとこと · {h}", "ringLabel": "再起", "ringOf": "日目（全{n}日）", "daysRising": "日目 · 立ち上がり続ける", "phaseLine": "フェーズ：{p}", "complete": "60日の道のりは完了。これからも立ち上がろう。", "setupLabel": "転んだ日（または立ち上がり始めた日）", "progress": "小さな勝利 {w} 件を記録 · {d} から", "progressOne": "小さな勝利 1 件を記録 · {d} から", "copyBtn": "自分専用リンクをコピー", "linkDefault": "専用リンクをブックマークすれば、どの端末でも自分の時計を開けます。", "linkUpdated": "専用リンクを更新しました。ブックマークすれば、どの端末でも開けます。", "linkCopied": "コピーしました。このリンクをブックマークか保存してください：{link}", "linkFallback": "あなたの専用リンク（コピーしてブックマークしてください）：{link}", "dayN": "{n}日目", "keepRising": "立ち上がり続ける", "today": "今日", "reframeSub": "今日の考え方の切り替え", "insteadOf": "こう考える代わりに", "tryLabel": "こう考えてみよう", "winSub": "今日の小さな勝利を一つ", "winPh": "どんなに小さくてもいい：時間どおりに起きた。メッセージを一通送った。散歩した。", "winFuturePh": "その日が来たら、この日の勝利を記録できます。", "savedLocal": "このブラウザにだけ保存されます。", "saved": "保存しました ✓", "winCount": "これまでに記録した勝利：{w}件", "winCountOne": "これまでに記録した勝利：1件", "prev": "← 前の日", "todayBtn": "今日", "next": "次の日 →", "viewAll": "60日すべてを見る", "hidePath": "閉じる", "listTitle": "60日間の再起の道", "dayAria": "{n}日目：{t}", "note": "一般的な励ましと就職活動のヒントであり、キャリア、法律、金銭、医療に関する助言ではありません。仕事を失うことや試用期間で不合格になることは、大きなショックになり得ます。重すぎると感じたら、信頼できる人、医師、または身近な相談窓口に話してください。一人で立ち上がらなくていいのです。設定した日付と勝利の記録はこのブラウザにだけ保存され、専用リンクには日付だけが含まれます。", "footer": "振り返り時計シリーズ 第4弾 · 現地時間で表示 · {tz}", "phases": [["着地", "心を落ち着ける"], ["学ぶ", "正直に振り返る"], ["立て直す", "ストーリーと武器を作り直す"], ["つながる", "人とつながり、動き出す"], ["立ち上がる", "面接し、回復し、進み続ける"]], "days": [["まず深呼吸", "今日は何も直そうとしなくていい。きちんと食べて、水を飲んで、早めに寝よう。", "私は失敗した。", "うまくいかないことがあった。でも、私はまだここにいる。"], ["一人に話す", "信頼できる人に、何があったかを三文で話そう。", "誰にも知られてはいけない。", "恥ずかしさは、口にすると小さくなる。"], ["手続きを片づける", "やり残しを書き出そう：最終給与、書類、会社の貸与品、保険、推薦人になってくれそうな人。", "何もかもめちゃくちゃだ。", "リストにすれば、混乱は手順に変わる。"], ["滑走路を知る", "毎月の必要経費と、貯金で何か月やっていけるかを書き出そう。", "もう時間がない。", "自分の滑走路がわかれば、計画が立てられる。"], ["一日に形を", "起きる時間と終える時間を決めて、勤務時間のように守ろう。", "毎日が空っぽだ。", "私の一日には、自分で決めたリズムがある。"], ["体を動かす", "外を20分歩こう。できればスマホは置いて。", "何もする気力がない。", "動けば、力は湧いてくる。"], ["書き出す", "何があったかを、自分だけのためにありのまま書こう。書いたらノートを閉じる。", "頭の中で何度も繰り返してしまう。", "紙に書けば、ぐるぐる回るのは止まる。"], ["事実と感情", "二つの列を作ろう：実際に起きたこと、自分が自分に言っていること。", "これは私がダメな証拠だ。", "一つの結果は、私への判決ではない。"], ["失ったものに名前を", "何を悲しんでいるか書こう：役職、収入、計画、自分らしさ。", "こんなに落ち込むべきじゃない。", "失ったあとに悲しむのは自然なこと。"], ["スクロールを控える", "求人サイトとLinkedInを見る時間を決めよう。比べるのはやめる。", "みんな私よりうまくいっている。", "見えているのは他人のハイライトで、全部じゃない。"], ["意識して休む", "半日、完全に休もう。罪悪感は持たずに。", "休むのは時間の無駄だ。", "休むことも立て直しの一部。"], ["着地を確かめる", "1日目のメモを読み返し、「着地した。次は学ぶ」と書こう。", "転んだ場所から動けない。", "着地できた。もう動き出せる。"], ["フィードバックを求める", "大丈夫だと思えたら、前の上司にメールか短い電話でフィードバックをお願いしよう。", "知らないほうがいい。", "フィードバックは次の仕事への無料のデータ。"], ["原因を探す", "考えられる要因を書き出そう：相性、期待値、スキル、人間関係、タイミング。上位三つに丸をつける。", "全部私のせいだ。", "原因は一つじゃない。そして私にはそれが見えている。"], ["自分の分を引き受ける", "自分が変えられたことを、やさしく、具体的に書こう。", "私はもうだめだ。", "次にどうするかを言葉にできる。"], ["残りは手放す", "自分ではどうにもならなかったことを書こう：組織再編、あいまいな目標、ミスマッチ。", "すべてをコントロールできたはずだ。", "もともと私の手の中になかったこともある。"], ["パターンを見つける", "過去の仕事と比べてみよう。繰り返していることはある？", "いつも私ばかりこうなる。", "パターンが見えれば、断ち切れる。"], ["強みを数える", "得意なことを十個書き出そう。終わった仕事でうまくできたことも含めて。", "私には何もない。", "私の強みは、仕事と一緒に消えたりしない。"], ["実績を集める", "これまでの実績を五つ、できれば数字つきで集めよう。", "経歴はもう台無しだ。", "一つの終わりで、何年分もの成果は消えない。"], ["合う環境を定義する", "自分が力を発揮できるチーム、上司のタイプ、仕事のペースを書こう。", "何でもいいから受ける。", "合う職場を選ぶことが、次の試用期間を守る。"], ["得意なことを聞く", "前の同僚三人に、私の一番の強みは何だと思うか聞いてみよう。", "誰も私を評価していない。", "自分では気づかない強みを、他人は見ている。"], ["スキルの穴を一つ選ぶ", "30日で埋めるスキルを一つ選び、無料の講座か練習計画を決めよう。", "何もかも遅れている。", "穴は一つずつ埋めればいい。"], ["方向を決める", "同じ職種か、近い職種か、方向転換か。目標を一文で書こう。", "自分が何をしたいかわからない。", "方向は一生ものでなくていい。今のためのもので十分。"], ["学びを書く", "この転びが教えてくれたことを一段落で書こう。それが面接での答えになる。", "この時間は無駄だった。", "一番いい面接の答えは、ここから生まれる。"], ["30秒の自己紹介", "書いてみよう：自分は誰で、何が得意で、次に何をしたいか。", "自己紹介の仕方がわからない。", "30秒で自分の物語を語れる。"], ["「なぜ辞めたのか」への答え", "短く、正直に、前向きに：何があったかを一文で、学んだこと、なぜこの仕事なのか。", "そのことで判断される。", "落ち着いた正直な答えは信頼につながる。"], ["声に出す", "自己紹介と退職理由の答えを録音して、落ち着いて聞こえるまで練習しよう。", "聞かれたら固まってしまう。", "練習すれば、自分の言葉になる。"], ["上の3分の1を直す", "履歴書の見出しと、いちばん強い成果三つを書き直そう。", "履歴書はこれで十分。", "上の3分の1で、続きを読むかが決まる。"], ["箇条書きを成果に", "各項目を「行動・結果・数字」で書き直そう。", "自分の仕事をしただけ。", "私は測れる違いを生み出した。"], ["目標ごとに履歴書を", "目指す職種ごとに、ベースとなる履歴書を一つずつ作ろう。", "履歴書は一つで十分。", "相手に合わせた履歴書は読まれる。"], ["LinkedInを更新", "新しい目標に合わせて、見出しと自己紹介欄を更新しよう。", "誰も私のプロフィールなんて見ない。", "プロフィールは、寝ている間も働いてくれる。"], ["推薦人を準備する", "よく言ってくれそうな人を二、三人選んでお願いし、目標を伝えておこう。", "誰も私を推してくれない。", "私の仕事を見た人が、それを語ってくれる。"], ["スキル強化を始める", "選んだスキルに、今日30分使おう。", "今さら学ぶには遅すぎる。", "一日30分は、すぐに積み上がる。"], ["証拠を作る", "スキルを示す小さなものを作ろう：記事、サンプル、プロジェクト。", "自分の力を証明できない。", "証拠は言葉に勝る。"], ["管理表を作る", "表を作ろう：職種、会社、日付、連絡先、状況、次の一手。", "どこに応募したかわからなくなった。", "記録すれば、フォローできる。"], ["どこまで来たか", "1日目、12日目、24日目のメモを読み返し、違いに気づこう。", "全然進んでいない。", "1日目から、こんなに進んできた。"], ["30人を書き出す", "元同僚、同級生、友人、メンター。名前を書き出そう。", "人脈なんてない。", "思っているより、たくさんの人を知っている。"], ["温かいメッセージを三通", "仕事ではなく、15分のアドバイスをお願いしよう。", "連絡するのは物乞いみたいだ。", "上手に頼めば、たいていの人は喜んで助けてくれる。"], ["10社に狙いを定める", "本当に働きたい会社を10社、理由と一緒に書き出そう。", "募集しているところならどこでも。", "どこを狙うかは私が決める。"], ["数より質", "今日、応募先に合わせた応募を三件送ろう。", "応募は多いほどチャンスが増える。", "丁寧な三件は、ありきたりの三十件に勝る。"], ["紹介を頼む", "目指す会社の知り合いに、社員紹介や誰かへの紹介をお願いしよう。", "紹介なんて大きな頼みごとだ。", "紹介は相手にとってもプラスになることが多い。"], ["コミュニティに参加", "今週、業界の集まり、ウェビナー、オンライングループに一つ参加しよう。", "自分だけ浮いてしまう。", "どの場にも、転機の途中にいる人がいる。"], ["学びをシェアする", "学んだ役立つことを投稿しよう。転んだことに触れるかは自分で決めればいい。", "言う価値のあることなんてない。", "私の学びが誰かの助けになる。"], ["フォローアップ", "一週間以上たった応募に、丁寧に連絡しよう。", "催促は迷惑だ。", "フォローアップは本気の証。"], ["エージェントに話す", "転職エージェント一人に、目標と30秒の自己紹介を伝えよう。", "エージェントは私なんか相手にしない。", "目標がはっきりしていれば、紹介しやすい。"], ["誰かを助ける", "誰かを紹介する、履歴書を見てあげる、人をつなぐ。", "助けが必要なのは私のほうだ。", "与えることで自信が戻ってくる。"], ["管理表を見直す", "返事が来ているもの、来ないものは？一つだけ変えてみよう。", "何もうまくいかない。", "データが、変えるべきところを教えてくれる。"], ["週のリズムを決める", "会話、応募、学習時間の週の目標を決めよう。", "気が向いたらやる。", "やる気よりリズム。"], ["まず下調べ", "面接の前に、会社、職種、面接官、最近のニュースを調べよう。", "その場でなんとかなる。", "準備は緊張をしずめる。"], ["六つのストーリー", "STARで六つのストーリーを書こう：成功、対立、失敗、学び、リーダーシップ、チームワーク。", "例が思い出せなくなる。", "準備した六つの話で、ほとんどの質問に答えられる。"], ["失敗の質問に向き合う", "24日目の学びを答えとして練習しよう：何があったか、何を学んだか、今どうしているか。", "知られたら落とされる。", "正直に認めることは、成熟の証。"], ["いい質問を用意する", "三つ用意しよう：90日後の成功とは？フィードバックはどう伝えられる？前任者は何に苦労した？", "質問すると弱く見える。", "質問は、合う職場を選ぶ助けになる。"], ["模擬面接", "友人と声に出して模擬面接をしよう。", "練習は気まずい。", "本番で気まずいより、今気まずいほうがいい。"], ["不採用と向き合う", "不採用のあとは：フィードバックを求め、学びを一つ書き、24時間以内に次の応募を送ろう。", "また落ちた。もうやめたい。", "一つの「いいえ」が、「はい」に近づけてくれる。"], ["エネルギーを守る", "面接のあとは、休みと自分へのご褒美を予定に入れよう。", "休まず走り続けなければ。", "回復が、走り続ける力になる。"], ["自分の数字を知る", "希望年収の幅、退職までの期間、入社可能日、譲れない線を決めよう。", "提示されたものを何でも受ける。", "自分の価値と必要なものを知っている。"], ["次の試用期間を計画", "最初の30日の計画を作ろう：期待を書面で確認し、定期的な面談を入れ、仕事の記録を残す。", "また試用期間で落とされる。", "今度は計画を持って入る。"], ["未来の自分への手紙", "新しい仕事の初日の自分に手紙を書こう。", "採用される自分が想像できない。", "次のスタートが見えている。"], ["支えてくれた人に感謝", "この道のりで助けてくれた人にメッセージを送ろう。", "一人で乗り越えた。", "助けられて立ち上がった。次は私が渡す番。"], ["立ち上がった", "小さな勝利の記録を読み返そう。あなたは60回立ち上がった。内定が届くまで、立ち上がり続けよう。", "まだたどり着いていない。", "私は、何度でも立ち上がる人間だ。"]], "hours": ["真夜中。今は何も解決しない。スマホを置いて休もう。", "夜の不安は声が大きい。書き留めて、朝9時に見直そう。", "午前2時に、あなたの価値は決まらない。朝まで待とう。", "まだ起きている？4秒吸って、4秒止めて、6秒で吐く。5回繰り返そう。", "休むことも立て直しの一部。", "新しい一日がやってくる。全部をいっぺんに受け止めなくていい。", "起きよう。カーテンを開けて、光を入れよう。", "出かける予定があるように着替えよう。行き先はある：あなたの未来。", "今日やることを三つ決めよう。三つだけ。", "今がいちばん頭が冴えている時間。一番難しいことから始めよう。", "集中する時間：応募、執筆、学習。スクロールはなし。", "人脈の誰か一人にメッセージを送ろう。", "しっかり食べて、外の空気を吸おう。立ち上がるための燃料だ。", "不採用は情報であって、判決ではない。", "30分学ぼう。スキルは誰にも奪えない。", "始めたことを一つ、フォローしよう。", "管理表を更新しよう。目に見える進歩が、進歩を信じさせてくれる。", "終わりの時間になったらパソコンを閉じよう。就職活動も仕事、仕事には終わりがある。", "体を動かそう。歩いて一日の疲れを振り払おう。", "人と過ごそう。あなたは肩書き以上の存在だ。", "今日の小さな勝利を一つ書こう。どんなに小さくてもいい。", "今日できなかったことは許そう。明日もう一度。", "明日最初にやることを決めて、スイッチを切ろう。", "あなたは転んだ。でも今日、立ち上がった。それが大事。おやすみなさい。"]}};
+const ORDER = ["en","zh","ms","ja","sg"];
+const $ = id => document.getElementById(id);
+const TOTAL = 60;
+const PHASE_FROM = [1,13,25,37,49];
+const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+
+function pickLang(){
+  let q = null;
+  try { q = new URLSearchParams(location.search).get("lang"); } catch(e) {}
+  if (q && I18N[q]) return q;
+  const s = store.get("riseLang");
+  if (s && I18N[s]) return s;
+  const nav = (navigator.language || "en").toLowerCase();
+  if (nav.startsWith("zh")) return "zh";
+  if (nav.startsWith("ms") || nav.startsWith("id")) return "ms";
+  if (nav.startsWith("ja")) return "ja";
+  return "en";
+}
+let lang = pickLang();
+let T = I18N[lang];
+const TZ = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "";
+let timeFmt, dateFmt, shortFmt;
+function makeFormats(){
+  const loc = T.locale || undefined;
+  timeFmt = new Intl.DateTimeFormat(loc,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+  dateFmt = new Intl.DateTimeFormat(loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  shortFmt = new Intl.DateTimeFormat(loc,{day:"numeric",month:"short"});
+}
+
+function todayLocal(){ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function parseDay(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||""); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
+function toInput(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function addDays(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
+function diffDays(a,b){ return Math.round((b-a)/86400000); }
+
+let start = parseDay(location.hash.slice(1)) || parseDay(store.get("riseStart"));
+const hasStoredStart = !!start;
+if (!start) start = todayLocal();
+if (start > todayLocal()) start = todayLocal();
+$("start").value = toInput(start);
+$("start").max = toInput(todayLocal());
+
+function logKey(){ return "riseLog:" + toInput(start); }
+function loadLog(){ try { const o=JSON.parse(store.get(logKey())||"{}"); return (o && typeof o==="object")?o:{}; } catch(e){ return {}; } }
+function saveLog(){ store.set(logKey(), JSON.stringify(log)); }
+let log = loadLog();
+
+function liveDay(){ return diffDays(start, todayLocal()) + 1; }
+function contentIndex(day){ return day <= TOTAL ? day - 1 : 36 + ((day - TOTAL - 1) % 24); }
+function phaseIdx(day){ const i=contentIndex(day)+1; let p=0; PHASE_FROM.forEach((f,k)=>{ if(i>=f) p=k; }); return p; }
+function winCount(){ return Object.values(log).filter(v=>typeof v==="string" && v.trim()).length; }
+function personalLink(){ return location.origin + location.pathname + "?lang=" + lang + "#" + toInput(start); }
+function syncUrl(){ try { history.replaceState(null, "", location.pathname + "?lang=" + lang + (hasStart() ? "#" + toInput(start) : location.hash)); } catch(e) {} }
+let startChosen = hasStoredStart;
+function hasStart(){ return startChosen; }
+
+let selected = Math.max(1, liveDay());
+let followToday = true;
+let lastHour = -1;
+
+function applyStatic(){
+  document.documentElement.lang = T.htmlLang;
+  makeFormats();
+  ["kicker","title","tagline","setupLabel","copyBtn","reframeSub","insteadOf","tryLabel","winSub","prev","next","listTitle","note"].forEach(k=>{
+    const el = $(k === "copyBtn" ? "copyLink" : k);
+    if (el) el.textContent = T[k];
+  });
+  $("today").textContent = T.todayBtn;
+  $("toggle").textContent = $("list").classList.contains("show") ? T.hidePath : T.viewAll;
+  $("linkMsg").textContent = T.linkDefault;
+  $("footer").textContent = fmt(T.footer, {tz: TZ});
+  document.querySelectorAll("#langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false"));
+  lastHour = -1;
+}
+
+function drawRing(){
+  const d = liveDay();
+  const C = 2*Math.PI*52;
+  const frac = Math.min(1, d/TOTAL);
+  $("prog").style.strokeDasharray = C;
+  $("prog").style.strokeDashoffset = C*(1-frac);
+  const a = frac*2*Math.PI;
+  $("dot").setAttribute("cx", 60+52*Math.cos(a));
+  $("dot").setAttribute("cy", 60+52*Math.sin(a));
+  $("ringLabel").textContent = T.ringLabel;
+  $("ringDay").textContent = d;
+  if (d <= TOTAL) {
+    $("ringOf").textContent = fmt(T.ringOf, {n: TOTAL});
+    $("ringLeft").textContent = fmt(T.phaseLine, {p: T.phases[phaseIdx(d)][0]});
+  } else {
+    $("ringOf").textContent = T.daysRising;
+    $("ringLeft").textContent = T.complete;
+  }
+  const w = winCount();
+  $("progress").textContent = fmt(w === 1 ? T.progressOne : T.progress, {w, d: shortFmt.format(start)});
+}
+
+function render(day){
+  day = Math.max(1, day);
+  selected = day;
+  const [theme, action, from, to] = T.days[contentIndex(day)];
+  const p = T.phases[phaseIdx(day)];
+  const isToday = day === liveDay();
+  let label = fmt(T.dayN, {n: day});
+  if (day > TOTAL) label += " · " + T.keepRising;
+  label += " · " + (isToday ? T.today : shortFmt.format(addDays(start, day-1)));
+  $("dayLabel").textContent = label;
+  $("theme").textContent = theme;
+  $("phase").textContent = p[0] + " · " + p[1];
+  $("action").textContent = action;
+  $("from").textContent = T.q[0] + from + T.q[1];
+  $("to").textContent = T.q[0] + to + T.q[1];
+  const future = day > liveDay();
+  $("win").disabled = future;
+  $("win").value = log[day] || "";
+  $("win").placeholder = future ? T.winFuturePh : T.winPh;
+  $("winStatus").textContent = T.savedLocal;
+  $("winStatus").className = "";
+  updateCount();
+  $("prev").disabled = day <= 1;
+  buildTimeline();
+}
+function updateCount(){ const n = winCount(); $("winCount").textContent = fmt(n === 1 ? T.winCountOne : T.winCount, {w: n}); }
+
+function buildTimeline(){
+  const live = liveDay();
+  $("timeline").innerHTML = "";
+  T.phases.forEach((p, pi) => {
+    const h = document.createElement("div");
+    h.className = "ph-h";
+    h.textContent = (pi+1) + ". " + p[0] + " · " + p[1];
+    const grid = document.createElement("div");
+    grid.className = "days";
+    const end = pi < 4 ? PHASE_FROM[pi+1] - 1 : TOTAL;
+    for (let d = PHASE_FROM[pi]; d <= end; d++) {
+      const b = document.createElement("button");
+      b.textContent = d;
+      b.dataset.day = d;
+      b.title = T.days[d-1][0];
+      b.setAttribute("aria-label", fmt(T.dayAria, {n: d, t: T.days[d-1][0]}));
+      if (d < live) b.classList.add("past");
+      if (log[d] && log[d].trim()) b.classList.add("won");
+      if (d === live) b.classList.add("today");
+      if (d === selected) b.classList.add("sel");
+      grid.appendChild(b);
+    }
+    $("timeline").appendChild(h);
+    $("timeline").appendChild(grid);
+  });
+}
+
+let lastDate = toInput(todayLocal());
+function tick(){
+  const now = new Date();
+  $("clock").textContent = timeFmt.format(now);
+  $("date").textContent = dateFmt.format(now);
+  const h = now.getHours();
+  if (h !== lastHour) {
+    lastHour = h;
+    $("hourLabel").textContent = fmt(T.hourLabel, {h: String(h).padStart(2,"0") + ":00"});
+    $("hourText").textContent = T.hours[h];
+  }
+  const nd = toInput(todayLocal());
+  if (nd !== lastDate) {
+    lastDate = nd;
+    $("start").max = nd;
+    drawRing();
+    if (followToday) render(liveDay()); else buildTimeline();
+  }
+}
+
+function setLang(code){
+  if (!I18N[code]) return;
+  lang = code; T = I18N[code];
+  store.set("riseLang", code);
+  applyStatic();
+  syncUrl();
+  drawRing();
+  render(selected);
+  tick();
+}
+
+function setStart(d){
+  if (d > todayLocal()) d = todayLocal();
+  start = d; startChosen = true;
+  $("start").value = toInput(d);
+  store.set("riseStart", toInput(d));
+  syncUrl();
+  log = loadLog();
+  followToday = true;
+  drawRing();
+  render(liveDay());
+}
+
+// language buttons
+ORDER.forEach(code => {
+  const b = document.createElement("button");
+  if (code === "sg") {
+    b.className = "sg";
+    b.innerHTML = '<svg class="lah" viewBox="0 0 26 20" aria-hidden="true"><path class="b" d="M4 1h18a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H10l-5 4v-4H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z"/><text class="t" x="13" y="11" text-anchor="middle">lah</text></svg>';
+    b.appendChild(document.createTextNode(I18N[code].name));
+  } else {
+    b.textContent = I18N[code].name;
+  }
+  b.dataset.lang = code;
+  b.lang = I18N[code].htmlLang;
+  b.addEventListener("click", () => setLang(code));
+  $("langs").appendChild(b);
+});
+
+$("start").addEventListener("change", () => {
+  const d = parseDay($("start").value);
+  if (!d) return;
+  setStart(d);
+  $("linkMsg").textContent = T.linkUpdated;
+});
+
+let saveTimer = null;
+$("win").addEventListener("input", () => {
+  const v = $("win").value;
+  if (v.trim()) log[selected] = v; else delete log[selected];
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveLog();
+    $("winStatus").textContent = T.saved;
+    $("winStatus").className = "saved";
+    updateCount();
+    drawRing();
+    buildTimeline();
+  }, 400);
+});
+
+$("copyLink").addEventListener("click", async () => {
+  startChosen = true;
+  store.set("riseStart", toInput(start));
+  syncUrl();
+  const link = personalLink();
+  try { await navigator.clipboard.writeText(link); $("linkMsg").textContent = fmt(T.linkCopied, {link}); }
+  catch(e) { $("linkMsg").textContent = fmt(T.linkFallback, {link}); }
+});
+
+window.addEventListener("hashchange", () => {
+  const d = parseDay(location.hash.slice(1));
+  if (d && toInput(d) !== toInput(start)) setStart(d);
+});
+
+$("prev").addEventListener("click", () => { followToday = false; render(selected - 1); });
+$("next").addEventListener("click", () => { followToday = false; render(selected + 1); });
+$("today").addEventListener("click", () => { followToday = true; render(liveDay()); });
+$("toggle").addEventListener("click", () => {
+  const show = !$("list").classList.contains("show");
+  $("list").classList.toggle("show", show);
+  $("toggle").textContent = show ? T.hidePath : T.viewAll;
+});
+$("timeline").addEventListener("click", e => {
+  const b = e.target.closest("button[data-day]");
+  if (!b) return;
+  followToday = false;
+  render(+b.dataset.day);
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowLeft") { followToday = false; render(selected - 1); }
+  if (e.key === "ArrowRight") { followToday = false; render(selected + 1); }
+});
+
+applyStatic();
+if (hasStoredStart) syncUrl();
+drawRing();
+render(selected);
+tick();
+setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
